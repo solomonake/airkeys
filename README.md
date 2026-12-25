@@ -1,84 +1,84 @@
-# 🎹 AirKeys — play piano in thin air
+# AirKeys: play piano in thin air
 
-A piano-tiles rhythm game you play **with your bare hands**. Your webcam tracks
-all ten fingertips; falling notes rain onto a piano keybed Synthesia-style, and
-you strike them by tapping the air. Flick harder and the note plays louder —
-real dynamics, like a real piano.
+[![Tests](https://github.com/solomonake/airkeys/actions/workflows/test.yml/badge.svg)](https://github.com/solomonake/airkeys/actions/workflows/test.yml)
+
+A piano game you play with your bare hands. Your webcam follows your ten
+fingertips. Notes fall toward a piano, and you hit them by tapping the air. A
+faster flick plays a louder note.
+
+**[Play it in your browser](https://airkeys-one.vercel.app)**
+
+![Tiles falling onto a piano keyboard while Für Elise plays](docs/demo.gif)
+
+*The game playing itself in demo mode, on touch input. No camera was used for this clip.*
 
 ## Run it
 
-Double-click **`serve.command`** — it starts a tiny local server and opens the
-game. (Browsers only allow camera access over `localhost` or HTTPS, so the game
-can't run from a double-clicked `index.html`.)
-
-Or from a terminal:
+You need Python 3 and a browser. There is nothing to install or build.
 
 ```sh
-cd "piano tiles ai"
-python3 -m http.server 8417
-# then open http://localhost:8417
+git clone https://github.com/solomonake/airkeys.git
+cd airkeys
+python3 serve.py
 ```
 
-Chrome / Edge / Safari 17+ work; Chrome has the fastest hand tracking. Allow
-the camera when asked. **Everything runs on-device — no video ever leaves your
-machine.** The hand-tracking engine and model are vendored in `/vendor`, the
-piano is synthesized live, so the game also works fully offline.
+Then open http://localhost:8417 and allow the camera when asked. On a Mac you
+can double-click `serve.command` instead. Opening `index.html` directly does
+not work, because browsers only give the camera to `localhost` or HTTPS pages.
+
+No camera? Open http://localhost:8417/?touch=1 to play by touch or keyboard, or
+http://localhost:8417/?demo=1&touch=1 to watch the game play itself.
+
+## Your video stays on your machine
+
+Hand tracking runs in the browser. The engine and its 7.8 MB model are in
+`vendor/`, and no video is sent anywhere. If those files fail to load, the game
+fetches the same engine and model from a public CDN. The hosted page also loads
+Vercel's page-view and speed scripts.
 
 ## How to play
 
-- 🖐️ Show your hands — glowing dots appear on your fingertips (gold = one hand, blue = the other).
-- 🎵 When a falling tile reaches the glowing line above the piano, **flick a fingertip down** in that lane.
-- 🎹 Lanes follow the melody: low notes left, high notes right — your hands trace the tune.
-- 💪 Flick speed = note volume. Clean flicks on the line score **PERFECT**; resting a finger on a tile as it crosses still hits (assist) but caps at GREAT. Turn assist off in Settings for pro mode.
-- ✨ The golden rain is the game playing the accompaniment under your melody.
-- 🫥 Hands out of frame? The game auto-pauses and waits for you.
-- 👆 No camera? It falls back to touch mode — tap lanes or use `D F J K` (or `1–6`).
+- Show your hands. Dots appear on your fingertips: gold for one hand, blue for the other.
+- When a tile reaches the glowing line, flick a fingertip down in that lane.
+- Low notes are on the left and high notes on the right.
+- Clean flicks score PERFECT. Resting a finger on a tile still hits, up to GREAT. Turn this assist off in Settings.
+- If your hands leave the picture, the game pauses and waits.
+- By keyboard, use the number keys, or the middle letter row: `D F J K` on four lanes, `D F G J K` on five, `S D F J K L` on six.
 
-Extras: **Free Play** turns the screen into an air piano (raise your hand for
-the upper octave). Settings → **Demo autoplay** lets the game play itself
-(also via `?demo=1` in the URL). `?touch=1` forces touch mode.
+**Free Play** turns the screen into an air piano. Raise your hand for the upper octave.
 
-## The songbook
+There are 14 songs: 11 arrangements of classical and traditional pieces, and 3 originals.
 
-Starter — First Steps, Ode to Joy, Happy Birthday ·
-Classical — Für Elise, Turkish March, Canon in D ·
-Romance — Nocturne Op.9 No.2, Greensleeves, Gymnopédie No.1 ·
-Grand — Moonlight Sonata, Bach Prelude in C ·
-Pop — Neon Skyline, Falling For You, Midnight Run (AirKeys originals)
+## How it works
 
-All melodies are note-encoded arrangements played by the built-in synth — no
-audio files, so the whole game (minus the 8 MB vision model) is ~60 KB.
+The game is plain JavaScript with no framework, no build step and no packages:
+about 121 KB of HTML, CSS and JavaScript, plus the hand-tracking engine.
 
-## Tech, briefly
+| File | What it does |
+|---|---|
+| `js/hands.js` | MediaPipe finds the hands. A One-Euro filter steadies each fingertip, and a short prediction makes up for camera delay |
+| `js/audio.js` | Builds the piano sound live with Web Audio. There are no audio files |
+| `js/render.js` | Draws tiles, keys and glow from images prepared once, to keep each frame cheap |
+| `js/game.js` | Timing, scoring, pausing and recovery |
+| `js/songs.js` | The songs, written as notes |
 
-- **MediaPipe HandLandmarker** (GPU/WASM) for 21-point hand tracking at camera rate
-- **One-Euro filtering + velocity prediction** to cancel ~70–100 ms of camera latency (trim further in Settings)
-- **Web Audio piano** — layered inharmonic partials, hammer noise, key-tracked decay, convolution hall
-- **Canvas 2D with pre-baked sprites** (tiles, keybed, glows) — the frame loop is pure `drawImage`, no per-frame gradients on the hot path
-- Tiles are lane-mapped by **pitch contour**, chords need two fingers, accompaniment is scheduled sample-accurately on the audio clock
+## What happens when things go wrong
 
+- **The camera is slow or refused.** You can continue with touch at once. After 15 seconds the game switches by itself.
+- **You leave during camera setup.** A camera that is granted late is stopped, not attached to the game.
+- **The tab is hidden.** Play pauses, and resumes only once sound is ready.
 
-## Recovery and regression checks
+## Tests
 
-Camera warmup offers **Continue with touch / keys** immediately and falls back
-for the current session after 15 seconds if the engine, camera or hand lock is
-not ready. Cancel returns to the menu. Settings shows the effective input mode;
-choose Air there to retry. Closing or leaving the page also cancels acquisition.
-A browser permission prompt may stay open until dismissed, but any stream it
-grants after cancellation is stopped rather than attached to the game.
-
-Hidden tabs pause both count-in and play. Resume first checks audio readiness;
-if recovery fails, the game stays paused and offers another Resume attempt.
-Preview changes and song startup cancel the preview's scheduled voices.
-
-Run dependency-free regression tests with Node 22 or newer:
+With Node 22 or newer:
 
 ```sh
-node --test
+npm test
 ```
 
-The tests exercise real modules with controlled media, audio and clock fakes.
-They cover late camera grants, cancellation during video startup, failures,
-timeouts, overlapping starts, preview cancellation and audio resume retries.
-Physical camera indicators, audible quality and phone touch behavior still
-need device checks. Source tests do not establish deployed behavior.
+The tests run the real modules with stand-ins for the camera, sound and clock.
+They cover the recovery cases above. They do not cover how well tracking works
+on a real hand, how it sounds, or how touch feels on a phone.
+
+See [ACCESSIBILITY.md](ACCESSIBILITY.md) for the accessibility review and
+[LICENSE](LICENSE) for the licence.

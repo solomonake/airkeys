@@ -6,7 +6,7 @@ AirKeys is a piano-tiles rhythm game that runs in the browser. Notes fall down l
 
 Last reviewed: 2026-11-29.
 
-This review was a code reading of `index.html`, `styles.css` and every file in `js/`, contrast ratios computed from the hex values in `styles.css`, the repo's own tests (`node --test`, 29 of 29 passing), and a fetch of the live site at https://airkeys-one.vercel.app, which served the same title and viewport tag as `index.html`. Nothing has been tested by hand yet: no keyboard-only pass, no screen reader pass (VoiceOver, NVDA, TalkBack), no test with switch access or voice control, and no check on a phone. The repo has no automated accessibility checks (no axe, Lighthouse or lint rules), and nothing runs in CI.
+This review was a code reading of `index.html`, `styles.css` and every file in `js/`, contrast ratios computed from the hex values in `styles.css`, the repo's own tests (`node --test`, 29 of 29 passing), and a fetch of the live site at https://airkeys-one.vercel.app, which served the same title and viewport tag as `index.html`. Nothing has been tested by hand yet: no keyboard-only pass, no screen reader pass (VoiceOver, NVDA, TalkBack), no test with switch access or voice control, and no check on a phone. The repo has no automated accessibility checks (no axe, Lighthouse or lint rules). The unit tests run in CI.
 
 ## Supported environments
 
