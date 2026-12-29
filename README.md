@@ -81,4 +81,5 @@ They cover the recovery cases above. They do not cover how well tracking works
 on a real hand, how it sounds, or how touch feels on a phone.
 
 See [ACCESSIBILITY.md](ACCESSIBILITY.md) for the accessibility review and
-[LICENSE](LICENSE) for the licence.
+[LICENSE](LICENSE) for the licence. The hand-tracking files from Google have their
+own licence, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
